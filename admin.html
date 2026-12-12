@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel — Underboi</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Archivo:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/></symbol>
+  </svg>
+
+  <div class="login" id="login" hidden>
+    <div class="login__card">
+      <a class="login__logo" href="index.html">
+        <span class="mark"></span>
+        UNDERBOI
+        <span class="tag">PANEL</span>
+      </a>
+      <h1>Entrá al<br>backstage.</h1>
+      <p class="login__note">Ingresá con el usuario y la contraseña que creaste en Supabase para la banda.</p>
+      <form class="login__form" id="login-form" novalidate>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="login-email" autocomplete="email" required placeholder="banda@underboi.com">
+        </label>
+        <label class="field">
+          <span>Contraseña</span>
+          <input type="password" id="login-password" autocomplete="current-password" required placeholder="••••••••">
+        </label>
+        <button class="btn btn--red btn--block" type="submit" id="login-submit">
+          Ingresar
+          <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+        </button>
+        <p class="login__error" id="login-error" role="alert"></p>
+      </form>
+      <p class="login__foot">Panel interno de la banda. No compartas este link. <a href="index.html">Volver al sitio</a></p>
+    </div>
+    <div class="login__art" aria-hidden="true">
+      <p>UNDERBOI</p>
+      <span>HC · VM · 2026</span>
+    </div>
+  </div>
+
+  <div class="admin" id="admin" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="index.html">
+        <span class="mark"></span>
+        <span class="brand__word">UNDERBOI</span>
+        <span class="tag">PANEL</span>
+      </a>
+
+      <p class="sidebar__label">Contenido</p>
+      <nav class="tabs" id="tabs" aria-label="Secciones del panel">
+        <button class="tab-item" type="button" data-tab="fechas">Fechas <span data-count="shows">0</span></button>
+        <button class="tab-item" type="button" data-tab="videos">Videos <span data-count="videos">0</span></button>
+        <button class="tab-item" type="button" data-tab="galeria">Galería <span data-count="gallery">0</span></button>
+        <button class="tab-item" type="button" data-tab="integrantes">Integrantes <span data-count="members">0</span></button>
+        <button class="tab-item" type="button" data-tab="disco">Disco <span data-count="tracks">0</span></button>
+        <button class="tab-item" type="button" data-tab="textos">Textos y links</button>
+      </nav>
+
+      <div class="sidebar__foot">
+        <a class="link" href="index.html" target="_blank" rel="noopener">
+          Ver el sitio
+          <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+        </a>
+        <button class="link" type="button" id="logout" hidden>
+          Cerrar sesión
+          <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg>
+        </button>
+        <p class="mode" id="mode-note"></p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar__text">
+          <p class="topbar__eyebrow" id="panel-eyebrow">Panel de la banda</p>
+          <h1 id="panel-title">Fechas</h1>
+          <p class="topbar__hint" id="panel-hint">Agregá recitales, cambiá lugares y estados.</p>
+        </div>
+        <div class="topbar__actions">
+          <span class="save-state" id="save-state" role="status"></span>
+          <button class="btn btn--red" type="button" id="save">
+            Guardar cambios
+          </button>
+        </div>
+      </header>
+
+      <div class="local-banner" id="local-banner" hidden>
+        <strong>Modo local.</strong> Los cambios se guardan solo en este navegador.
+        Para publicarlos, conectá Supabase en <code>js/config.js</code> y volvé a guardar.
+        <a href="README.md" target="_blank">Ver instrucciones</a>
+      </div>
+
+      <section class="panel" data-panel="fechas">
+        <div class="panel__bar">
+          <h2>Recitales</h2>
+          <button class="btn btn--line" type="button" data-add="shows">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+            Agregar fecha
+          </button>
+        </div>
+        <p class="panel__hint">Si todavía no hay fechas confirmadas, el sitio muestra automáticamente “Anunciando en Instagram”.</p>
+        <div class="list" id="list-shows"></div>
+      </section>
+
+      <section class="panel" data-panel="videos" hidden>
+        <div class="panel__bar">
+          <h2>Videos</h2>
+          <button class="btn btn--line" type="button" data-add="videos">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+            Agregar video
+          </button>
+        </div>
+        <p class="panel__hint">Pegá el link de YouTube o solo el ID. La miniatura y el reproductor se arman solos.</p>
+        <div class="list" id="list-videos"></div>
+      </section>
+
+      <section class="panel" data-panel="galeria" hidden>
+        <div class="panel__bar">
+          <h2>Galería</h2>
+          <button class="btn btn--line" type="button" data-add="gallery">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+            Agregar foto
+          </button>
+        </div>
+        <p class="panel__hint">Subí fotos nuevas o pegá una URL. Podés cambiar la categoría y el epígrafe de cada una.</p>
+        <div class="chips" id="gallery-filter" role="group" aria-label="Filtrar por categoría">
+          <button class="chip is-active" type="button" data-filter="todas">Todas</button>
+          <button class="chip" type="button" data-filter="vivo">En vivo</button>
+          <button class="chip" type="button" data-filter="estudio">Estudio</button>
+          <button class="chip" type="button" data-filter="nosotros">Nosotros</button>
+        </div>
+        <div class="list list--gallery" id="list-gallery"></div>
+      </section>
+
+      <section class="panel" data-panel="integrantes" hidden>
+        <div class="panel__bar">
+          <h2>Integrantes</h2>
+          <button class="btn btn--line" type="button" data-add="members">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+            Agregar integrante
+          </button>
+        </div>
+        <p class="panel__hint">Nombre, rol y foto. El orden acá es el orden en que aparecen en el sitio.</p>
+        <div class="list" id="list-members"></div>
+      </section>
+
+      <section class="panel" data-panel="disco" hidden>
+        <div class="panel__bar">
+          <h2>Disco</h2>
+          <button class="btn btn--line" type="button" data-add="tracks">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+            Agregar canción
+          </button>
+        </div>
+        <p class="panel__hint">Estos datos alimentan la tapa, los créditos, el tracklist y los contadores del sitio.</p>
+        <div id="album-fields"></div>
+        <h3 class="subhead">Tracklist</h3>
+        <div class="list" id="list-tracks"></div>
+      </section>
+
+      <section class="panel" data-panel="textos" hidden>
+        <div class="panel__bar">
+          <h2>Textos y links</h2>
+        </div>
+        <p class="panel__hint">Los textos principales y las redes. Los links se actualizan en todo el sitio de una vez.</p>
+        <div id="text-fields"></div>
+        <h3 class="subhead">Redes y plataformas</h3>
+        <div id="link-fields"></div>
+      </section>
+
+      <footer class="admin-foot">
+        <span>UNDERBOI / Panel interno</span>
+        <span id="last-saved">Sin cambios guardados en esta sesión</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
