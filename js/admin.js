@@ -82,6 +82,7 @@
     galeria: ["Galería", "Subí fotos, ordenalas y elegí en qué sección aparecen."],
     integrantes: ["Integrantes", "Nombres, roles y fotos de la banda."],
     disco: ["Disco", "Tapa, créditos y tracklist del último lanzamiento."],
+    diseno: ["Diseño", "Plantilla, colores y fuentes del sitio."],
     textos: ["Textos y links", "La voz del sitio y todas las redes en un solo lugar."],
   };
 
@@ -463,6 +464,64 @@
       .join("");
   }
 
+  /* Render: diseño -------------------------------------------------------- */
+  function colorField(label, path, value) {
+    const safe = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(String(value || "")) ? value : "#000000";
+    return `<label class="field field--color">
+        <span>${esc(label)}</span>
+        <div class="color-input">
+          <input type="color" data-path="${esc(path)}" data-color="${esc(path)}" value="${esc(safe)}">
+          <input type="text" data-color-text="${esc(path)}" value="${esc(value || "")}" placeholder="#ff3b30" maxlength="7">
+        </div>
+      </label>`;
+  }
+
+  function fontSelect(label, path, value, options) {
+    const opts = options
+      .map((name) => `<option value="${esc(name)}"${name === value ? " selected" : ""}>${esc(name)}</option>`)
+      .join("");
+    return `<label class="field"><span>${esc(label)}</span><select data-path="${esc(path)}">${opts}</select></label>`;
+  }
+
+  function renderDesign() {
+    const theme = state.theme || (window.UNDERBOI_DEFAULTS && window.UNDERBOI_DEFAULTS.theme) || {};
+    const presets = window.UNDERBOI_THEME_PRESETS || {};
+    const fonts = window.UNDERBOI_FONT_OPTIONS || { display: [], body: [], mono: [] };
+    const current = theme.template || "punk-zine";
+
+    const presetCards = Object.entries(presets)
+      .map(([id, preset]) => {
+        const active = id === current ? " is-active" : "";
+        return `<button class="preset${active}" type="button" data-preset="${esc(id)}">
+          <span class="preset__swatches">
+            <span style="background:${esc(preset.bg)}"></span>
+            <span style="background:${esc(preset.accent)}"></span>
+            <span style="background:${esc(preset.paper)}"></span>
+          </span>
+          <span class="preset__name">${esc(preset.name)}</span>
+          <span class="preset__meta">${esc(preset.fontDisplay)} / ${esc(preset.fontBody)}</span>
+        </button>`;
+      })
+      .join("");
+
+    $("#design-fields").innerHTML = `
+      <div class="presets" id="theme-presets">${presetCards}</div>
+      <h3 class="subhead">Colores</h3>
+      <div class="form-grid">
+        ${colorField("Color de acento", "theme.accent", theme.accent)}
+        ${colorField("Fondo", "theme.bg", theme.bg)}
+        ${colorField("Color papel/claro", "theme.paper", theme.paper)}
+      </div>
+      <h3 class="subhead">Fuentes</h3>
+      <div class="form-grid">
+        ${fontSelect("Títulos", "theme.fontDisplay", theme.fontDisplay, fonts.display, window.UNDERBOI_LOCAL_FONTS)}
+        ${fontSelect("Texto", "theme.fontBody", theme.fontBody, fonts.body, window.UNDERBOI_LOCAL_FONTS)}
+        ${fontSelect("Etiquetas / mono", "theme.fontMono", theme.fontMono, fonts.mono, window.UNDERBOI_LOCAL_FONTS)}
+      </div>
+      <p class="panel__hint" style="padding-top:14px">Tip: elegí una plantilla como base y después ajustá lo que quieras. Si querés volver al look original, elegí “Punk Zine”.</p>
+    `;
+  }
+
   /* Render: textos -------------------------------------------------------- */
   function renderTexts() {
     const { hero = {}, band = {}, live = {}, footer = {} } = state;
@@ -520,8 +579,12 @@
     renderGallery();
     renderMembers();
     renderAlbum();
+    renderDesign();
     renderTexts();
     updateCounts();
+    if (typeof window.UNDERBOI_APPLY_THEME === "function") {
+      window.UNDERBOI_APPLY_THEME(state.theme || {});
+    }
   }
 
   /* Sincronización de formularios ----------------------------------------- */
@@ -890,14 +953,69 @@
       sync();
       galleryFilter = chip.dataset.filter;
       renderGallery();
+      return;
+    }
+
+    const preset = event.target.closest("[data-preset]");
+    if (preset) {
+      const presets = window.UNDERBOI_THEME_PRESETS || {};
+      const selected = presets[preset.dataset.preset];
+      if (selected) {
+        sync();
+        state.theme = {
+          template: preset.dataset.preset,
+          accent: selected.accent,
+          bg: selected.bg,
+          paper: selected.paper,
+          fontDisplay: selected.fontDisplay,
+          fontBody: selected.fontBody,
+          fontMono: selected.fontMono,
+        };
+        markDirty();
+        renderDesign();
+        if (typeof window.UNDERBOI_APPLY_THEME === "function") {
+          window.UNDERBOI_APPLY_THEME(state.theme);
+        }
+      }
     }
   });
 
   document.addEventListener("input", (event) => {
+    const colorText = event.target.closest("[data-color-text]");
+    if (colorText) {
+      markDirty();
+      const pathColor = colorText.dataset.colorText;
+      const picker = document.querySelector(`[data-color="${CSS.escape(pathColor)}"]`);
+      const val = colorText.value.trim();
+      if (picker && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(val)) {
+        picker.value = val;
+        setPath(state, pathColor, val);
+        state.theme = state.theme || {};
+        state.theme.template = "custom";
+        if (typeof window.UNDERBOI_APPLY_THEME === "function") window.UNDERBOI_APPLY_THEME(state.theme);
+      }
+      return;
+    }
+
     const el = event.target.closest("[data-path]");
     if (!el) return;
     markDirty();
     const path = el.dataset.path;
+
+    if (el.dataset.color) {
+      const text = document.querySelector(`[data-color-text="${CSS.escape(path)}"]`);
+      if (text) text.value = el.value;
+    }
+
+    if (path.startsWith("theme.")) {
+      sync();
+      state.theme = state.theme || {};
+      state.theme.template = "custom";
+      if (typeof window.UNDERBOI_APPLY_THEME === "function") {
+        window.UNDERBOI_APPLY_THEME(state.theme);
+      }
+    }
+
     $$("[data-preview]").forEach((img) => {
       if (img.dataset.preview === path) img.src = el.value;
     });

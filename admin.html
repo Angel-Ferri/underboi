@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Archivo:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
@@ -69,6 +70,7 @@
         <button class="tab-item" type="button" data-tab="galeria">Galería <span data-count="gallery">0</span></button>
         <button class="tab-item" type="button" data-tab="integrantes">Integrantes <span data-count="members">0</span></button>
         <button class="tab-item" type="button" data-tab="disco">Disco <span data-count="tracks">0</span></button>
+        <button class="tab-item" type="button" data-tab="diseno">Diseño</button>
         <button class="tab-item" type="button" data-tab="textos">Textos y links</button>
       </nav>
 
@@ -172,6 +174,14 @@
         <div id="album-fields"></div>
         <h3 class="subhead">Tracklist</h3>
         <div class="list" id="list-tracks"></div>
+      </section>
+
+      <section class="panel" data-panel="diseno" hidden>
+        <div class="panel__bar">
+          <h2>Diseño</h2>
+        </div>
+        <p class="panel__hint">Elegí una plantilla base y después ajustá colores y fuentes. Los cambios se ven en el sitio al guardar.</p>
+        <div id="design-fields"></div>
       </section>
 
       <section class="panel" data-panel="textos" hidden>

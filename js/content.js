@@ -1,13 +1,23 @@
 /* ==========================================================================
-   UNDERBOI — Contenido por defecto del sitio
+   UNDERBOI ? Contenido por defecto del sitio
    --------------------------------------------------------------------------
    Este archivo es la fuente de verdad del contenido editable. El panel
    (admin.html) parte de estos datos y el sitio los usa como respaldo cuando
-   todavía no hay una copia guardada en Supabase o en el navegador.
+   todav?a no hay una copia guardada en Supabase o en el navegador.
    ========================================================================== */
 
 window.UNDERBOI_DEFAULTS = {
   version: 1,
+
+  theme: {
+    template: "punk-zine",
+    accent: "#ff3b30",
+    bg: "#0a0a0b",
+    paper: "#f2eee5",
+    fontDisplay: "Anton",
+    fontBody: "Archivo",
+    fontMono: "Space Mono",
+  },
 
   hero: {
     lead:
@@ -168,3 +178,80 @@ window.UNDERBOI_DEFAULTS = {
       "Hardcore punk desde Villa Mercedes, San Luis, Argentina. Cuatro tipos, un disco y el volumen siempre al palo.",
   },
 };
+
+(function () {
+  const THEME_PRESETS = {
+    "punk-zine": { name: "Punk Zine", accent: "#ff3b30", bg: "#0a0a0b", paper: "#f2eee5", fontDisplay: "Anton", fontBody: "Archivo", fontMono: "Space Mono" },
+    "blanco-crudo": { name: "Blanco crudo", accent: "#f2eee5", bg: "#0a0a0b", paper: "#f2eee5", fontDisplay: "Bebas Neue", fontBody: "Space Grotesk", fontMono: "IBM Plex Mono" },
+    acido: { name: "?cido", accent: "#b7ff3c", bg: "#0a0a0b", paper: "#eef2df", fontDisplay: "Teko", fontBody: "IBM Plex Sans", fontMono: "IBM Plex Mono" },
+    sangre: { name: "Sangre", accent: "#e1062c", bg: "#050505", paper: "#f3ece8", fontDisplay: "Oswald", fontBody: "Archivo", fontMono: "Space Mono" },
+    "naranja-oxidado": { name: "Naranja oxidado", accent: "#ff6a1a", bg: "#0d0b09", paper: "#f2eadf", fontDisplay: "Staatliches", fontBody: "Work Sans", fontMono: "Roboto Mono" },
+  };
+  const LOCAL_FONTS = ["All Ages","Broken Bold","Gravel Gang","Haveron","London Presley","Misdemeanor","Serial Publication","Spooky Punk","Trashed","Urban Jungle"];
+  const FONT_OPTIONS = {
+    display: ["Anton", "Bebas Neue", "Oswald", "Teko", "Staatliches", "Bungee", ...LOCAL_FONTS],
+    body: ["Archivo", "Space Grotesk", "IBM Plex Sans", "Work Sans", "DM Sans", "Rubik"],
+    mono: ["Space Mono", "IBM Plex Mono", "JetBrains Mono", "Roboto Mono"],
+  };
+  function normalizeHex(value, fallback) { const v = String(value || "").trim(); return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v) ? v : fallback; }
+  function darkenHex(hex, amount) {
+    const clean = normalizeHex(hex, "#ff3b30").replace("#", "");
+    const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
+    const num = parseInt(full, 16);
+    const clamp = (n) => Math.max(0, Math.min(255, n));
+    const r = clamp(((num >> 16) & 255) * (1 - amount));
+    const g = clamp(((num >> 8) & 255) * (1 - amount));
+    const b = clamp((num & 255) * (1 - amount));
+    return "#" + [r, g, b].map((n) => Math.round(n).toString(16).padStart(2, "0")).join("");
+  }
+  function fontQuery(name) {
+    const map = { Anton:"Anton", "Bebas Neue":"Bebas+Neue", Oswald:"Oswald:wght@400;500;700", Teko:"Teko:wght@400;500;700", Staatliches:"Staatliches", Bungee:"Bungee", Archivo:"Archivo:wght@400;500;600;700", "Space Grotesk":"Space+Grotesk:wght@400;500;700", "IBM Plex Sans":"IBM+Plex+Sans:wght@400;500;600;700", "Work Sans":"Work+Sans:wght@400;500;600;700", "DM Sans":"DM+Sans:wght@400;500;700", Rubik:"Rubik:wght@400;500;700", "Space Mono":"Space+Mono:wght@400;700", "IBM Plex Mono":"IBM+Plex+Mono:wght@400;700", "JetBrains Mono":"JetBrains+Mono:wght@400;700", "Roboto Mono":"Roboto+Mono:wght@400;700" };
+    return map[name] || name.replace(/ /g, "+") + ":wght@400;700";
+  }
+  function ensureFonts(theme) {
+    const families = [theme.fontDisplay, theme.fontBody, theme.fontMono].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i);
+    const defaults = ["Anton", "Archivo", "Space Mono"];
+    const local = new Set(LOCAL_FONTS);
+    const needed = families.filter((f) => !defaults.includes(f) && !local.has(f));
+    const existing = document.getElementById("site-fonts-dynamic");
+    if (!needed.length) { if (existing) existing.remove(); return; }
+    const href = "https://fonts.googleapis.com/css2?" + needed.map((f) => "family=" + fontQuery(f)).join("&") + "&display=swap";
+    let link = existing;
+    if (!link) { link = document.createElement("link"); link.id = "site-fonts-dynamic"; link.rel = "stylesheet"; document.head.appendChild(link); }
+    if (link.getAttribute("href") !== href) link.setAttribute("href", href);
+  }
+  function applyTheme(themeInput) {
+    const base = (window.UNDERBOI_DEFAULTS && window.UNDERBOI_DEFAULTS.theme) || THEME_PRESETS["punk-zine"];
+    const preset = THEME_PRESETS[themeInput && themeInput.template] || null;
+    const merged = Object.assign({}, base, preset || {}, themeInput || {});
+    const theme = {
+      template: merged.template || "punk-zine",
+      accent: normalizeHex(merged.accent, base.accent),
+      bg: normalizeHex(merged.bg, base.bg),
+      paper: normalizeHex(merged.paper, base.paper),
+      fontDisplay: merged.fontDisplay || base.fontDisplay,
+      fontBody: merged.fontBody || base.fontBody,
+      fontMono: merged.fontMono || base.fontMono,
+    };
+    const root = document.documentElement;
+    root.style.setProperty("--red", theme.accent);
+    root.style.setProperty("--red-ink", darkenHex(theme.accent, 0.18));
+    root.style.setProperty("--bg", theme.bg);
+    root.style.setProperty("--bg-soft", darkenHex(theme.bg, -0.06));
+    root.style.setProperty("--bg-card", darkenHex(theme.bg, -0.1));
+    root.style.setProperty("--paper", theme.paper);
+    root.style.setProperty("--paper-deep", darkenHex(theme.paper, 0.06));
+    root.style.setProperty("--font-display", '"' + theme.fontDisplay + '", "Arial Narrow", Impact, sans-serif');
+    root.style.setProperty("--font-body", '"' + theme.fontBody + '", "Helvetica Neue", Arial, sans-serif');
+    root.style.setProperty("--font-mono", '"' + theme.fontMono + '", "Courier New", monospace');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme.bg);
+    ensureFonts(theme);
+    window.UNDERBOI_THEME = theme;
+    return theme;
+  }
+  window.UNDERBOI_THEME_PRESETS = THEME_PRESETS;
+  window.UNDERBOI_FONT_OPTIONS = FONT_OPTIONS;
+  window.UNDERBOI_LOCAL_FONTS = LOCAL_FONTS;
+  window.UNDERBOI_APPLY_THEME = applyTheme;
+})();

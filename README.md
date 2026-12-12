@@ -42,6 +42,7 @@ El panel está en **`/admin.html`**. Tiene secciones para:
 - **Galería**: subir fotos o pegar una URL, categoría (en vivo / estudio / nosotros), epígrafe y texto alternativo.
 - **Integrantes**: nombre, rol y foto.
 - **Disco**: tapa, subtítulo, descripción, créditos y tracklist.
+- **Diseño**: plantilla visual, color de acento, fondo, color papel y fuentes (Google Fonts + fuentes punk locales).
 - **Textos y links**: hero, biografía, textos de “En vivo”, pie de página y todas las redes.
 
 Arriba a la derecha está **Guardar cambios** (o `Ctrl/Cmd + S`). El orden de las listas se cambia con las flechas; el tacho elimina.

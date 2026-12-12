@@ -14,6 +14,7 @@
   const STORAGE_KEY = window.UNDERBOI_STORAGE_KEY || "underboi:content:v1";
   const CACHE_KEY = window.UNDERBOI_CACHE_KEY || "underboi:content:cache";
 
+
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
   const esc = (value) =>
@@ -365,8 +366,15 @@
     document.dispatchEvent(new CustomEvent("underboi:rendered"));
   }
 
+  if (typeof window.UNDERBOI_APPLY_THEME === "function") {
+    window.UNDERBOI_APPLY_THEME((DEFAULTS && DEFAULTS.theme) || {});
+  }
+
   resolveContent().then(({ data, source }) => {
     window.UNDERBOI_CONTENT = data;
+    if (typeof window.UNDERBOI_APPLY_THEME === "function") {
+      window.UNDERBOI_APPLY_THEME(data.theme || {});
+    }
     if (source === "default") return;
     render(data);
     document.documentElement.dataset.contentSource = source;
