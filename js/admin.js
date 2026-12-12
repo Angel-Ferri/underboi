@@ -223,7 +223,7 @@
     return `<div class="field ${full ? "field--full" : ""}">
         <span>${esc(label)}</span>
         <div class="media-field">
-          <input type="text" data-path="${esc(path)}" value="${esc(value)}" placeholder="https://? o img/?">
+          <input type="text" data-path="${esc(path)}" value="${esc(value)}" placeholder="https://… o img/…">
           <label class="upload">
             Subir
             <input type="file" accept="image/*" data-upload="${esc(path)}">
