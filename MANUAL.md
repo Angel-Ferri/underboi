@@ -59,3 +59,13 @@ Guardar:
 ## Seguridad
 
 La `anon key` es pública por diseño; nunca pongas la `service_role` key en el sitio. Las políticas RLS (ver `supabase/schema.sql`) permiten leer el contenido sin login y escribir solo con sesión.
+
+## Deploy en Vercel
+
+Ya está desplegado: https://underboi.vercel.app/ (panel en /admin.html). Si hay que volver a subir:
+
+1. Subí los cambios al repositorio de GitHub (rama main).
+2. En Vercel, abrí el proyecto (se conecta solo con el repo).
+3. No hace falta configurar nada: no hay build ni dependencias; Vercel sirve los archivos tal cual.
+
+No requiere programar: los cambios en GitHub se reflejan en el dominio automáticamente.
