@@ -7,8 +7,8 @@
    ========================================================================== */
 
 window.UNDERBOI_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
+  supabaseUrl: "https://simqplzwgbtjiyayioxy.supabase.co",
+  supabaseAnonKey: "sb_publishable_SzbCclUifs4KuAItYR1iBg__fof_1Tp",
   contentTable: "site_content",
   contentRow: 1,
   storageBucket: "media",
