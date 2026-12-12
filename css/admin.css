@@ -783,3 +783,4 @@ input[type="date"] { font-family: var(--font-mono); font-size: 0.8rem; }
   border: 1px solid var(--line-strong); background: var(--white); cursor: pointer;
 }
 .field--color > span { margin-bottom: 0; }
+.topbar__buttons { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }

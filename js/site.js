@@ -13,6 +13,7 @@
   const CONFIG = window.UNDERBOI_CONFIG || {};
   const STORAGE_KEY = window.UNDERBOI_STORAGE_KEY || "underboi:content:v1";
   const CACHE_KEY = window.UNDERBOI_CACHE_KEY || "underboi:content:cache";
+  const PREVIEW_KEY = "underboi:content:preview";
 
 
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
@@ -83,6 +84,11 @@
   }
 
   async function resolveContent() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("preview") === "1") {
+      const preview = readLocal(PREVIEW_KEY);
+      if (preview) return { data: deepMerge(DEFAULTS, preview), source: "preview" };
+    }
     if (hasSupabase) {
       const remote = await loadRemote();
       if (remote) return { data: deepMerge(DEFAULTS, remote), source: "supabase" };
@@ -375,11 +381,26 @@
     window.UNDERBOI_APPLY_THEME((DEFAULTS && DEFAULTS.theme) || {});
   }
 
+  function showPreviewBanner() {
+    if (document.getElementById("preview-banner")) return;
+    const bar = document.createElement("div");
+    bar.id = "preview-banner";
+    bar.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:9999;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#ff3b30;color:#0a0a0b;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 10px 30px rgba(0,0,0,.35)";
+    bar.innerHTML = '<span>Vista previa (no guardada)</span><button type="button" id="preview-exit" style="padding:6px 8px;border:1px solid #0a0a0b;background:transparent;color:#0a0a0b;font:inherit;cursor:pointer">CERRAR</button>';
+    document.body.appendChild(bar);
+    bar.querySelector("#preview-exit").addEventListener("click", () => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("preview");
+      window.location.href = url.toString();
+    });
+  }
+
   resolveContent().then(({ data, source }) => {
     window.UNDERBOI_CONTENT = data;
     if (typeof window.UNDERBOI_APPLY_THEME === "function") {
       window.UNDERBOI_APPLY_THEME(data.theme || {});
     }
+    if (source === "preview") showPreviewBanner();
     if (source === "default") return;
     render(data);
     document.documentElement.dataset.contentSource = source;

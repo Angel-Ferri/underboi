@@ -1031,7 +1031,19 @@
     if (event.target.closest("[data-path]")) markDirty();
   });
 
+  function preview() {
+    sync();
+    try {
+      window.localStorage.setItem("underboi:content:preview", JSON.stringify(state));
+      window.open("index.html?preview=1", "underboi-preview");
+      toast("Vista previa abierta. Eso no publica los cambios.");
+    } catch (error) {
+      toast("No se pudo abrir la vista previa.");
+    }
+  }
+
   $("#save")?.addEventListener("click", save);
+  $("#preview")?.addEventListener("click", preview);
 
   document.addEventListener("keydown", (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
