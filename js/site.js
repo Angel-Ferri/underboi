@@ -346,6 +346,11 @@
   function render(data) {
     applyBindings(data);
 
+    const liveBg = $("[data-live-bg]");
+    if (liveBg && data.live?.backgroundImage) {
+      liveBg.style.backgroundImage = `url("${String(data.live.backgroundImage).replace(/"/g, '\\"')}")`;
+    }
+
     const tracks = $("[data-render='tracks']");
     if (tracks) renderTracks(tracks, data);
 

@@ -161,6 +161,7 @@ window.UNDERBOI_DEFAULTS = {
     lead:
       "Ahí es donde las canciones dejan de ser nuestras y pasan a ser de quien canta. Si querés que llevemos el ruido a tu ciudad, tu festival o tu sótano, escribinos.",
     bookingLabel: "Contacto / Booking",
+    backgroundImage: "img/otras/igexport-DfBlKIBjhiV-20.jpg",
     shows: [
       {
         date: "2026-12-04",

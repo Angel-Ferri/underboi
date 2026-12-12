@@ -556,6 +556,7 @@
         ${field("En vivo: texto sin fechas", "live.emptyNote", live.emptyNote, {
           full: true,
         })}
+        ${mediaField("En vivo: imagen de fondo", "live.backgroundImage", live.backgroundImage)}
         ${field("Pie de página", "footer.about", footer.about, {
           full: true,
           textarea: true,
