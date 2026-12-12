@@ -320,6 +320,25 @@ body::before {
   background: var(--bg);
 }
 
+.hero__photo {
+  position: absolute;
+  inset: 0;
+  background-position: center 35%;
+  background-size: cover;
+  filter: grayscale(1) contrast(1.15);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.hero__photo.has-image { opacity: 0.2; }
+.hero__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(10,10,11,0.88) 0%, rgba(10,10,11,0.45) 45%, rgba(10,10,11,0.72) 100%),
+    linear-gradient(0deg, var(--bg) 0%, rgba(10,10,11,0.15) 30%, rgba(10,10,11,0.35) 100%);
+}
 .hero__bg {
   position: absolute;
   inset: 0;

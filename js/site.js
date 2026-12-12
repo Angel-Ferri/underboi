@@ -357,6 +357,13 @@
       liveBg.style.backgroundImage = `url("${String(data.live.backgroundImage).replace(/"/g, '\\"')}")`;
     }
 
+    const heroBg = $("[data-hero-bg]");
+    if (heroBg) {
+      const img = data.hero?.backgroundImage ? String(data.hero.backgroundImage) : "";
+      heroBg.style.backgroundImage = img ? `url("${img.replace(/"/g, '\\"')}")` : "";
+      heroBg.classList.toggle("has-image", Boolean(img));
+    }
+
     const tracks = $("[data-render='tracks']");
     if (tracks) renderTracks(tracks, data);
 

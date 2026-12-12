@@ -27,6 +27,7 @@ window.UNDERBOI_DEFAULTS = {
     mainAlt: "Bajista de Underboi tocando en vivo bajo luces rojas y azules",
     subImage: "img/estudio/igexport-DcsAnCWjLWl-7.webp",
     subAlt: "Vocalista de Underboi grabando frente al micrófono en el estudio",
+    backgroundImage: "",
   },
 
   links: {

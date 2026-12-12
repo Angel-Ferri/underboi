@@ -535,6 +535,7 @@
         })}
         ${mediaField("Foto principal", "hero.mainImage", hero.mainImage)}
         ${mediaField("Foto secundaria", "hero.subImage", hero.subImage)}
+        ${mediaField("Imagen de fondo del hero", "hero.backgroundImage", hero.backgroundImage)}
         ${field("Alt de la foto principal", "hero.mainAlt", hero.mainAlt, {
           span2: true,
         })}
