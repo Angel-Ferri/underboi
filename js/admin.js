@@ -215,19 +215,18 @@
   }
 
   function mediaField(label, path, value, options = {}) {
-    const { full = true, preview = "" } = options;
+    const { full = true } = options;
+    const src = String(value || "").trim();
     return `<div class="field ${full ? "field--full" : ""}">
         <span>${esc(label)}</span>
         <div class="media-field">
-          <input type="text" data-path="${esc(path)}" value="${esc(
-      value
-    )}" placeholder="https://… o img/…">
+          <input type="text" data-path="${esc(path)}" value="${esc(value)}" placeholder="https://? o img/?">
           <label class="upload">
             Subir
             <input type="file" accept="image/*" data-upload="${esc(path)}">
           </label>
         </div>
-        ${preview ? `<img class="row-preview" src="${esc(preview)}" alt="" loading="lazy">` : ""}
+        <img class="row-preview${src ? "" : " is-empty"}" data-preview="${esc(path)}" ${src ? `src="${esc(src)}"` : ""} alt="" loading="lazy" onerror="this.classList.add('is-empty');this.removeAttribute('src')" onload="this.classList.toggle('is-empty',!this.getAttribute('src'))">
       </div>`;
   }
 
@@ -746,8 +745,8 @@
 
       if (textInput) textInput.value = url;
       setPath(state, path, url);
-      $$("[data-preview]").forEach((img) => {
-        if (img.dataset.preview === path) img.src = url;
+      $("[data-preview]").forEach((img) => {
+        if (img.dataset.preview === path) { img.src = url; img.classList.remove("is-empty"); }
       });
       markDirty();
       toast("Imagen lista. Acordate de guardar los cambios.");
@@ -1018,8 +1017,12 @@
       }
     }
 
-    $$("[data-preview]").forEach((img) => {
-      if (img.dataset.preview === path) img.src = el.value;
+    $("[data-preview]").forEach((img) => {
+      if (img.dataset.preview === path) {
+        const v = String(el.value || "").trim();
+        if (v) { img.src = v; img.classList.remove("is-empty"); }
+        else { img.removeAttribute("src"); img.classList.add("is-empty"); }
+      }
     });
   });
 
