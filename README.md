@@ -2,6 +2,10 @@
 
 Página estática de una sola pantalla para la banda de hardcore punk **Underboi** (Villa Mercedes, San Luis, Argentina), con un panel para que la banda edite el contenido sin tocar código.
 
+## Manual
+
+Guía de uso del sitio y del panel: [`MANUAL.md`](MANUAL.md).
+
 ## Archivos
 
 ```
