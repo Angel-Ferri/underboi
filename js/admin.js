@@ -215,8 +215,11 @@
   }
 
   function mediaField(label, path, value, options = {}) {
-    const { full = true } = options;
+    const { full = true, preview = true } = options;
     const src = String(value || "").trim();
+    const previewHtml = preview
+      ? `<img class="row-preview${src ? "" : " is-empty"}" data-preview="${esc(path)}" ${src ? `src="${esc(src)}"` : ""} alt="" loading="lazy" onerror="this.classList.add('is-empty');this.removeAttribute('src')" onload="this.classList.toggle('is-empty',!this.getAttribute('src'))">`
+      : "";
     return `<div class="field ${full ? "field--full" : ""}">
         <span>${esc(label)}</span>
         <div class="media-field">
@@ -226,7 +229,7 @@
             <input type="file" accept="image/*" data-upload="${esc(path)}">
           </label>
         </div>
-        <img class="row-preview${src ? "" : " is-empty"}" data-preview="${esc(path)}" ${src ? `src="${esc(src)}"` : ""} alt="" loading="lazy" onerror="this.classList.add('is-empty');this.removeAttribute('src')" onload="this.classList.toggle('is-empty',!this.getAttribute('src'))">
+        ${previewHtml}
       </div>`;
   }
 
@@ -353,7 +356,7 @@
               { value: "estudio", label: "Estudio" },
               { value: "nosotros", label: "Nosotros" },
             ])}
-            ${mediaField("Foto (URL o subida)", `gallery.items.${index}.src`, item.src)}
+            ${mediaField("Foto (URL o subida)", `gallery.items.${index}.src`, item.src, { preview: false })}
             ${field("Texto alternativo", `gallery.items.${index}.alt`, item.alt, {
               span2: true,
               placeholder: "Descripción para lectores de pantalla",
