@@ -1052,6 +1052,29 @@
   $("#save")?.addEventListener("click", save);
   $("#preview")?.addEventListener("click", preview);
 
+  /* Ayuda: modal con dudas comunes */
+  function openHelp() {
+    const modal = $("#help-modal");
+    const backdrop = $("#help-backdrop");
+    if (modal) modal.hidden = false;
+    if (backdrop) backdrop.hidden = false;
+  }
+  function closeHelp() {
+    const modal = $("#help-modal");
+    const backdrop = $("#help-backdrop");
+    if (modal) modal.hidden = true;
+    if (backdrop) backdrop.hidden = true;
+  }
+  $("#help")?.addEventListener("click", openHelp);
+  $("#help-sidebar")?.addEventListener("click", openHelp);
+  $("#help-close")?.addEventListener("click", closeHelp);
+  const helpBackdrop = $("#help-backdrop");
+  if (helpBackdrop) helpBackdrop.addEventListener("click", closeHelp);
+  $("#help-modal")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) closeHelp(); });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && $("#help-modal") && !$("#help-modal").hidden) closeHelp();
+  });
+
   document.addEventListener("keydown", (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
       if ($("#admin").hidden) return;

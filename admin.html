@@ -79,6 +79,9 @@
           Ver el sitio
           <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
         </a>
+        <button class="link" type="button" id="help-sidebar">
+          Ayuda
+        </button>
         <button class="link" type="button" id="logout" hidden>
           Cerrar sesión
           <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg>
@@ -97,6 +100,9 @@
         <div class="topbar__actions">
           <span class="save-state" id="save-state" role="status"></span>
           <div class="topbar__buttons">
+            <button class="btn btn--line" type="button" id="help">
+              Ayuda
+            </button>
             <button class="btn btn--line" type="button" id="preview">
               Vista previa
             </button>
@@ -204,6 +210,26 @@
         <span id="last-saved">Sin cambios guardados en esta sesión</span>
       </footer>
     </main>
+  </div>
+
+  <div class="modal-backdrop" id="help-backdrop" hidden></div>
+  <div class="modal" id="help-modal" hidden role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal__card">
+      <h2 id="help-modal-title">Ayuda</h2>
+      <ul class="faq">
+        <li><strong>¿Cómo agregar una fila?</strong> Usá el botón “Agregar …” de la barra de la sección (fecha, video, foto, integrante o canción).</li>
+        <li><strong>¿Cómo subir una foto?</strong> En el campo de foto, elegí “Subir” y seleccioná el archivo. En modo local se guarda como data URL.</li>
+        <li><strong>¿Cómo reordenar?</strong> Botones Subir/Bajar (flechas) en cada fila.</li>
+        <li><strong>¿Cómo eliminar?</strong> Tacho en cada fila.</li>
+        <li><strong>¿Cómo guardar?</strong> “Guardar cambios” o <code>Ctrl/Cmd + S</code>.</li>
+        <li><strong>¿Qué es Vista previa?</strong> Abre <code>index.html?preview=1</code> con el draft guardado, sin publicar.</li>
+        <li><strong>¿Cómo cambio el diseño?</strong> En la pestaña Diseño: plantillas, colores y fuentes.</li>
+      </ul>
+      <p class="modal__more"><a href="https://github.com/Angel-Ferri/underboi/blob/main/MANUAL.md" target="_blank" rel="noopener">Ver manual completo</a></p>
+      <button class="btn btn--red" type="button" id="help-close">
+        Cerrar
+      </button>
+    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

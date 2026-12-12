@@ -786,3 +786,47 @@ input[type="date"] { font-family: var(--font-mono); font-size: 0.8rem; }
 .field--color > span { margin-bottom: 0; }
 .topbar__buttons { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .row-preview.is-empty { display: none; }
+
+/* Ayuda modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 11, 0.6);
+  z-index: 1200;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1201;
+}
+.modal__card {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  padding: 24px;
+  max-width: 560px;
+  width: min(560px, 92vw);
+}
+.modal__card h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.faq {
+  margin: 0 0 20px;
+  padding-left: 18px;
+  display: grid;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.faq strong { font-weight: 700; }
+.modal__more { margin: 0 0 16px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+.modal__more a { color: var(--red-ink); text-decoration: underline; text-underline-offset: 3px; }
