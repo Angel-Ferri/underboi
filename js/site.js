@@ -65,6 +65,8 @@
       `${CONFIG.supabaseUrl.replace(/\/$/, "")}/rest/v1/` +
       `${encodeURIComponent(CONFIG.contentTable || "site_content")}` +
       `?id=eq.${encodeURIComponent(CONFIG.contentRow || 1)}&select=data`;
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
     try {
       const response = await fetch(url, {
         headers: {
@@ -72,6 +74,7 @@
           Authorization: `Bearer ${CONFIG.supabaseAnonKey}`,
           Accept: "application/json",
         },
+        signal: controller ? controller.signal : undefined,
       });
       if (!response.ok) return null;
       const rows = await response.json();
@@ -80,7 +83,25 @@
       return rows[0].data;
     } catch (error) {
       return null;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
+  }
+
+  function refreshRemote(cached) {
+    loadRemote()
+      .then((remote) => {
+        if (!remote) return;
+        let same = false;
+        try { same = JSON.stringify(remote) === JSON.stringify(cached); } catch (e) { same = false; }
+        if (same) return;
+        const data = deepMerge(DEFAULTS, remote);
+        window.UNDERBOI_CONTENT = data;
+        if (typeof window.UNDERBOI_APPLY_THEME === "function") window.UNDERBOI_APPLY_THEME(data.theme || {});
+        render(data);
+        document.documentElement.dataset.contentSource = "supabase";
+      })
+      .catch(() => {});
   }
 
   async function resolveContent() {
@@ -90,10 +111,14 @@
       if (preview) return { data: deepMerge(DEFAULTS, preview), source: "preview" };
     }
     if (hasSupabase) {
-      const remote = await loadRemote();
-      if (remote) return { data: deepMerge(DEFAULTS, remote), source: "supabase" };
       const cache = readLocal(CACHE_KEY);
-      if (cache) return { data: deepMerge(DEFAULTS, cache), source: "cache" };
+      if (cache) {
+        // Mostrar la última versión guardada al instante y actualizar en segundo plano.
+        refreshRemote(cache);
+        return { data: deepMerge(DEFAULTS, cache), source: "cache" };
+      }
+      // Sin cache local: mostrar el contenido por defecto ya pintado y traer Supabase en segundo plano.
+      refreshRemote(null);
       return { data: DEFAULTS, source: "default" };
     }
     const local = readLocal(STORAGE_KEY);
@@ -384,9 +409,25 @@
     document.dispatchEvent(new CustomEvent("underboi:rendered"));
   }
 
-  if (typeof window.UNDERBOI_APPLY_THEME === "function") {
+  // Aplicar tema lo antes posible (cache/preview/local) para evitar flash del tema por defecto.
+  (function applyInitialTheme() {
+    if (typeof window.UNDERBOI_APPLY_THEME !== "function") return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("preview") === "1") {
+        const preview = readLocal(PREVIEW_KEY);
+        if (preview) { window.UNDERBOI_APPLY_THEME(deepMerge(DEFAULTS, preview).theme || {}); return; }
+      }
+      if (hasSupabase) {
+        const cache = readLocal(CACHE_KEY);
+        if (cache) { window.UNDERBOI_APPLY_THEME(deepMerge(DEFAULTS, cache).theme || {}); return; }
+      } else {
+        const local = readLocal(STORAGE_KEY);
+        if (local) { window.UNDERBOI_APPLY_THEME(deepMerge(DEFAULTS, local).theme || {}); return; }
+      }
+    } catch (e) { /* fallback abajo */ }
     window.UNDERBOI_APPLY_THEME((DEFAULTS && DEFAULTS.theme) || {});
-  }
+  })();
 
   function showPreviewBanner() {
     if (document.getElementById("preview-banner")) return;
